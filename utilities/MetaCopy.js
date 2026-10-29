@@ -2,6 +2,8 @@
 const objectPath = require('object-path')
 const R = require('@eluvio/ramda-fork')
 
+const NonBlankStrModel = require('@eluvio/elv-js-helpers/Model/NonBlankStrModel')
+
 const {ModOpt, NewOpt} = require('./lib/options')
 const Utility = require('./lib/Utility')
 
@@ -18,7 +20,8 @@ class MetaCopy extends Utility {
         NewOpt('path', {
           demand: true,
           descTemplate: 'Metadata path to copy from (include leading \'/\')',
-          type: 'string'
+          type: 'string',
+          coerce: NonBlankStrModel
         }),
         NewOpt('targetPath', {
           demand: true,
