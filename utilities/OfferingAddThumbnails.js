@@ -8,6 +8,7 @@ const ExistObjOrDft = require('./lib/concerns/kits/ExistObjOrDft')
 const Logger = require('./lib/concerns/Logger')
 const ArgOfferingKey = require('./lib/concerns/args/ArgOfferingKey')
 const PositiveIntModel = require('@eluvio/elv-js-helpers/Model/PositiveIntModel')
+const {throwError, seconds} = require('./lib/helpers')
 
 class OfferingAddThumbnails extends Utility {
   static blueprint() {
@@ -40,19 +41,48 @@ class OfferingAddThumbnails extends Utility {
 
     if (!writeTokenSupplied) writeToken = (await this.concerns.Edit.getWriteToken({libraryId, objectId})).writeToken
 
-    const {errors, warnings} = await client.CallBitcodeMethod({
+    const reply = await client.CallBitcodeMethod({
       writeToken,
       objectId,
       libraryId,
       method: '/media/thumbnails/create',
       constant: false, // needs to be a POST, it modifies object
       body: {
+        async: true,
         offeringKey,
         target_thumb_count: targetThumbCount || 100,
         thumb_height: thumbHeight || -1
       }
     })
-    this.logger.errorsAndWarnings({errors, warnings})
+    const {errors, warnings} = reply
+    logger.errorsAndWarnings({errors, warnings})
+
+    const lroID = reply.data
+    if (!lroID) throwError('No Lro ID received')
+
+    // wait until LRO is done
+    // /call/media/thumbnails/status/{LRO_HANDLE}
+    let done = false
+
+    while (!done) {
+      const lroStatus = await client.CallBitcodeMethod({
+        writeToken,
+        objectId,
+        libraryId,
+        method: `/media/thumbnails/status/${lroID}`,
+        constant: true
+      })
+
+      const runState = lroStatus.data?.custom?.run_state
+      if (runState === 'finished') {
+        done = true
+      } else {
+        const progress = lroStatus.data?.custom?.progress?.percentage || 0
+        logger.log(`run state: ${runState}, progress: ${progress}`)
+        logger.log('waiting 5 seconds...')
+        await seconds(5)
+      }
+    }
 
     // finalize if token not supplied
     if (writeTokenSupplied) {
