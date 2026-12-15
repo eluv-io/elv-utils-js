@@ -39,14 +39,15 @@ class PartDownload extends Utility {
     if (fs.existsSync(destPath)) throw Error(`'${destPath}' already exists.`)
     const callback = ({bytesFinished, bytesTotal, chunk}) => {
       logger.log(`${destPath}: ${Math.round(100 * bytesFinished / (bytesTotal || 1))}%`)
-      fs.appendFileSync(destPath, chunk)
+      const chunkBuffer = Buffer.from(chunk)
+      fs.appendFileSync(destPath, chunkBuffer)
     }
 
     await client.DownloadPart({
       libraryId: 'ilib3Ew3hjfno4EeatoNRpZrRJGv51Vf',
       objectId: 'iq__3dvWEG6bCu7he3ofW2pbB8BSQACp',
       partHash,
-      format: 'buffer',
+      format: 'arrayBuffer',
       chunked: true,
       callback
     })

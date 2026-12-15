@@ -2,7 +2,7 @@
 'use strict'
 
 const {NewOpt} = require('../../options')
-const PartHashModel = require('../../models/PartHashModel.js')
+// const PartHashModel = require('../../models/PartHashModel.js')
 
 const blueprint = {
   name: 'ArgPartHash',
@@ -10,7 +10,7 @@ const blueprint = {
     NewOpt('partHash',
       {
         descTemplate: 'Part Hash{X} (should start with \'hqp_\' or \'hqpe\')',
-        coerce: PartHashModel,
+        // coerce: PartHashModel,
         type: 'string'
       }
     )

@@ -8,7 +8,7 @@ const {fabricItemDesc} = require('./lib/helpers')
 const {NewOpt} = require('./lib/options')
 const Utility = require('./lib/Utility')
 
-const ExistObjOrVer = require('./lib/concerns/kits/ExistObjOrVer')
+const ExistObjOrVerOrDft = require('./lib/concerns/kits/ExistObjOrVerOrDft')
 const Client = require('./lib/concerns/Client')
 const Logger = require('./lib/concerns/kits/Logger.js')
 const Metadata = require('./lib/concerns/libs/Metadata.js')
@@ -16,7 +16,7 @@ const Metadata = require('./lib/concerns/libs/Metadata.js')
 class FilesDownload extends Utility {
   static blueprint() {
     return {
-      concerns: [Client, Logger, ExistObjOrVer],
+      concerns: [Client, Logger, ExistObjOrVerOrDft],
       options: [
         NewOpt('filePaths', {
           demand: true,
@@ -37,7 +37,7 @@ class FilesDownload extends Utility {
     const logger = this.logger
     const {filePaths, targetDir} = this.args
 
-    const {libraryId, objectId} = await this.concerns.ExistObjOrVer.argsProc()
+    const {libraryId, objectId, versionHash, writeToken} = await this.concerns.ExistObjOrVerOrDft.argsProc()
     const client = await this.concerns.Client.get()
 
     const testTarget = fs.lstatSync(targetDir, {throwIfNoEntry: false})
@@ -47,7 +47,7 @@ class FilesDownload extends Utility {
       throw Error(`Directory '${targetDir}' not found.`)
     }
 
-    const filesMetadata =  await this.concerns.ExistObjOrVer.metadata({subtree:'/files'})
+    const filesMetadata =  await this.concerns.ExistObjOrVerOrDft.metadata({subtree:'/files'})
     if(!filesMetadata) throw Error('No files found in object')
 
     const downloads = []
@@ -71,6 +71,8 @@ class FilesDownload extends Utility {
         client.DownloadFile({
           libraryId : libraryId,
           objectId : objectId,
+          versionHash : versionHash,
+          writeToken: writeToken,
           filePath : dl.file,
           format : 'buffer',
           chunked: true,
