@@ -20,7 +20,7 @@ class LibraryListObjects extends Utility {
       options: [
         ModOpt('libraryId', {demand: true}),
         NewOpt('filter', {
-          descTemplate: 'JSON expression (or path to JSON file if starting with \'@\') to filter objects by (public) metadata',
+          descTemplate: 'JSON expression or path to JSON file to filter objects by (public) metadata',
           type: 'string'
         }),
         NewOpt('date', {

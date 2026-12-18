@@ -7,13 +7,16 @@ const Client = require('./lib/concerns/Client')
 const ExistObjOrDft = require('./lib/concerns/kits/ExistObjOrDft')
 const Logger = require('./lib/concerns/Logger')
 const ArgOfferingKey = require('./lib/concerns/args/ArgOfferingKey')
+const ArgThumbCols = require('./lib/concerns/args/ArgThumbCols')
+const ArgThumbInterval = require('./lib/concerns/args/ArgThumbInterval')
+const ArgThumbRows = require('./lib/concerns/args/ArgThumbRows')
 const PositiveIntModel = require('@eluvio/elv-js-helpers/Model/PositiveIntModel')
 const {throwError, seconds} = require('./lib/helpers')
 
 class OfferingAddThumbnails extends Utility {
   static blueprint() {
     return {
-      concerns: [Logger, ExistObjOrDft, Client, ArgOfferingKey],
+      concerns: [Logger, ExistObjOrDft, Client, ArgOfferingKey, ArgThumbCols, ArgThumbInterval, ArgThumbRows],
       options: [
         ModOpt('writeToken', {ofX: 'offering'}),
         ModOpt('objectId', {ofX: 'offering'}),
@@ -36,7 +39,7 @@ class OfferingAddThumbnails extends Utility {
     const client = await this.concerns.Client.get()
     const logger = this.logger
 
-    let {libraryId, objectId, writeToken, offeringKey, targetThumbCount, thumbHeight} = await this.concerns.ExistObjOrDft.argsProc()
+    let {libraryId, objectId, writeToken, offeringKey, targetThumbCount, thumbCols, thumbHeight, thumbInterval, thumbRows} = await this.concerns.ExistObjOrDft.argsProc()
     const writeTokenSupplied = !!writeToken
 
     if (!writeTokenSupplied) writeToken = (await this.concerns.Edit.getWriteToken({libraryId, objectId})).writeToken
@@ -51,7 +54,10 @@ class OfferingAddThumbnails extends Utility {
         async: true,
         offeringKey,
         target_thumb_count: targetThumbCount || 100,
-        thumb_height: thumbHeight || -1
+        thumb_cols: thumbCols,
+        thumb_height: thumbHeight || -1,
+        thumb_interval: thumbInterval,
+        thumb_rows: thumbRows
       }
     })
     const {errors, warnings} = reply
