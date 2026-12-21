@@ -69,8 +69,9 @@ class OfferingAddThumbnails extends Utility {
     // wait until LRO is done
     // /call/media/thumbnails/status/{LRO_HANDLE}
     let done = false
+    let failed = false
 
-    while (!done) {
+    while (!done && !failed) {
       const lroStatus = await client.CallBitcodeMethod({
         writeToken,
         objectId,
@@ -82,6 +83,9 @@ class OfferingAddThumbnails extends Utility {
       const runState = lroStatus.data?.custom?.run_state
       if (runState === 'finished') {
         done = true
+      } else if (runState === 'failed') {
+        failed = true
+        logger.error(JSON.stringify(lroStatus, null, 2))
       } else {
         const progress = lroStatus.data?.custom?.progress?.percentage || 0
         logger.log(`run state: ${runState}, progress: ${progress}`)
@@ -89,6 +93,8 @@ class OfferingAddThumbnails extends Utility {
         await seconds(5)
       }
     }
+
+    if (failed) throwError('Operation failed')
 
     // finalize if token not supplied
     if (writeTokenSupplied) {
