@@ -5,7 +5,7 @@ const {NewOpt} = require('../../options')
 const blueprint = {
   name: 'ArgThumbInterval',
   options: [
-    NewOpt('thumbIntervals', {
+    NewOpt('thumbInterval', {
       descTemplate: 'Number of frames to increment to reach next thumbnail',
       coerce: PositiveIntModel,
       type: 'number'
