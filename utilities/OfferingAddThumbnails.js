@@ -87,8 +87,8 @@ class OfferingAddThumbnails extends Utility {
         failed = true
         logger.error(JSON.stringify(lroStatus, null, 2))
       } else {
-        const progress = lroStatus.data?.custom?.progress?.percentage || 0
-        logger.log(`run state: ${runState}, progress: ${progress}`)
+        const progress = Math.round((lroStatus.data?.custom?.progress?.percentage || 0)*100)/100
+        logger.log(`run state: ${runState}, progress: ${progress}%`)
         logger.log('waiting 5 seconds...')
         await seconds(5)
       }
