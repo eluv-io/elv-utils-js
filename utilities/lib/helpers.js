@@ -148,6 +148,7 @@ const dirListRecursive = pathStr => fs.readdirSync(pathStr).map(
 
 
 const NONSTANDARD_UTILITIES = [
+  'MezSetCodecDescsBatch.js',
   'TextConvertForCmd.js',
   'TextDecodeBase58.js',
   'TextUnix2UTC.js',

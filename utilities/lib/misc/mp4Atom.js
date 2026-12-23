@@ -55,8 +55,10 @@ const find = curry(
   (atomTypes, readContext) => {
     let eof = false
     let found = false
+    const seenAtomTypes = []
     while(!found && !eof) {
       let {atomType, atomLength} = readHeader(readContext)
+      seenAtomTypes.push(atomType)
       if(atomTypes.includes(atomType)) {
         found = true
       } else {
@@ -69,7 +71,7 @@ const find = curry(
         }
       }
     }
-    if(!found) throw Error(`Atom type(s) not found: ${atomTypes}`)
+    if(!found) throw Error(`Atom type(s) not found: ${atomTypes} (found instead: ${seenAtomTypes.join(',')})`)
 
     return readContext
   }
