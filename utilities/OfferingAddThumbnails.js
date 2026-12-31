@@ -7,6 +7,7 @@ const Client = require('./lib/concerns/Client')
 const ExistObjOrDft = require('./lib/concerns/kits/ExistObjOrDft')
 const Logger = require('./lib/concerns/Logger')
 const ArgOfferingKey = require('./lib/concerns/args/ArgOfferingKey')
+const ArgStreamKey = require('./lib/concerns/ArgStreamKey')
 const ArgThumbCols = require('./lib/concerns/args/ArgThumbCols')
 const ArgThumbInterval = require('./lib/concerns/args/ArgThumbInterval')
 const ArgThumbRows = require('./lib/concerns/args/ArgThumbRows')
@@ -16,11 +17,12 @@ const {throwError, seconds} = require('./lib/helpers')
 class OfferingAddThumbnails extends Utility {
   static blueprint() {
     return {
-      concerns: [Logger, ExistObjOrDft, Client, ArgOfferingKey, ArgThumbCols, ArgThumbInterval, ArgThumbRows],
+      concerns: [Logger, ExistObjOrDft, Client, ArgOfferingKey, ArgStreamKey, ArgThumbCols, ArgThumbInterval, ArgThumbRows],
       options: [
-        ModOpt('writeToken', {ofX: 'offering'}),
-        ModOpt('objectId', {ofX: 'offering'}),
+        ModOpt('writeToken', {forX: 'offering'}),
+        ModOpt('objectId', {forX: 'offering'}),
         ModOpt('libraryId', {forX: 'offering'}),
+        ModOpt('streamKey', {X: 'to generate thumbnails from'}),
         NewOpt('targetThumbCount', {
           descTemplate: 'Number of thumbnails to create',
           coerce: PositiveIntModel,
@@ -39,7 +41,7 @@ class OfferingAddThumbnails extends Utility {
     const client = await this.concerns.Client.get()
     const logger = this.logger
 
-    let {libraryId, objectId, writeToken, offeringKey, targetThumbCount, thumbCols, thumbHeight, thumbInterval, thumbRows} = await this.concerns.ExistObjOrDft.argsProc()
+    let {libraryId, objectId, writeToken, offeringKey, streamKey, targetThumbCount, thumbCols, thumbHeight, thumbInterval, thumbRows} = await this.concerns.ExistObjOrDft.argsProc()
     const writeTokenSupplied = !!writeToken
 
     if (!writeTokenSupplied) writeToken = (await this.concerns.Edit.getWriteToken({libraryId, objectId})).writeToken
@@ -53,6 +55,7 @@ class OfferingAddThumbnails extends Utility {
       body: {
         async: true,
         offeringKey,
+        playout_stream_key: streamKey,
         target_thumb_count: targetThumbCount || 100,
         thumb_cols: thumbCols,
         thumb_height: thumbHeight || -1,
