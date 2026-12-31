@@ -58,6 +58,7 @@ class LibraryScanObjects extends Utility {
         const objectId = obj.objectId
         process.stdout.write(`${objNum}/${totalObjects} `)
         try {
+          obj.metadata ||= {}
           const metadata = await this.concerns.Metadata.get({
             libraryId,
             objectId,
